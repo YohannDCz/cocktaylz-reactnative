@@ -1,19 +1,18 @@
-import { StyleSheet, View } from "react-native";
+import { useRouter } from "expo-router";
+import { StyleSheet, TouchableOpacity } from "react-native";
 import { Icon } from "react-native-paper";
 import { ThemedText } from "./themed-text";
-import { useRouter } from "expo-router";
 
 export default function FilterButton() {
   const router = useRouter();
   const showModal = () => {
     router.push('/modal');
   }
-
   return (
-    <View style={styles.container} onPress={showModal}>
+    <TouchableOpacity style={styles.container} onPress={showModal}>
       <ThemedText>Filter</ThemedText>
       <Icon size={24} source="filter" color="black" />
-    </View>
+    </TouchableOpacity>
   )
 }
 

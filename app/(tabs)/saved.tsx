@@ -1,37 +1,11 @@
 import Card from '@/components/card';
-import FilterButton from '@/components/filter-button';
-import { Cocktail, CocktailsResponse, SimplifiedCocktail } from '@/types/cockatils';
-import { useEffect, useState } from 'react';
-import { FlatList, StyleSheet, TextInput, View } from 'react-native';
+import { useAppSelector } from '@/store/hooks';
+import { FlatList } from 'react-native';
 
 export default function TabTwoScreen() {
-  const [cocktails, setCocktails] = useState<SimplifiedCocktail[]>([]);
+  const savedCocktails = useAppSelector((state: any) => state.savedCocktails.savedCocktails);
 
-  useEffect(() => {
-    fetch('https://www.thecocktaildb.com/api/json/v1/1/random.php')
-      .then(response => response.json())
-      .then((data: CocktailsResponse) => {
-        const simplifiedCocktails = data.drinks.map((cocktail: Cocktail) => ({
-          id: cocktail.idDrink,
-          title: cocktail.strDrink,
-          category: cocktail.strCategory,
-          image: cocktail.strDrinkThumb,
-          description: cocktail.strInstructions,
-        }));
-        setCocktails(simplifiedCocktails as SimplifiedCocktail[]);
-      })
-      .catch(error => console.error(error));
-
-    return () => {
-      setCocktails([]);
-    }
-  }, [])
   return (
-    <View>
-      <FlatList data={cocktails} renderItem={({ item }) => <Card data={item} key1={item.id} />} />
-    </View>
+    <FlatList data={savedCocktails} renderItem={({ item }) => <Card data={item} key1={item.id} />} />
   );
 }
-
-const styles = StyleSheet.create({
-});

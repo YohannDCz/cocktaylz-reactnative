@@ -1,8 +1,10 @@
+import { CocktailContext, CocktailContextType } from '@/app/_layout';
 import { SimplifiedCocktail } from '@/types/cockatils';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
+import { useContext } from 'react';
 import { Button, StyleSheet, View } from 'react-native';
-import { ExpandableDescription } from './descritpion';
+import { Description } from './descritpion';
 import SavedButton from './saved-button';
 import ThemedTags from './themed-tags';
 import { ThemedText } from './themed-text';
@@ -11,6 +13,7 @@ const blurhash =
   '|rF?hV%2WCj[ayj[a|j[az_NaeWBj@ayfRayfQfQM{M|azj[azf6fQfQfQIpWXofj[ayj[j[fQayWCoeoeaya}j[ayfQa{oLj?j[WVj[ayayj[fQoff7azayj[ayj[j[ayofayayayj[fQj[ayayj[ayfjj[j[ayjuayj[';
 
 export default function Card({ data, key1 }: { data: SimplifiedCocktail, key1: string }) {
+  const { setSelectedCocktail } = useContext(CocktailContext) as CocktailContextType;
   const router = useRouter()
 
   return (
@@ -22,7 +25,7 @@ export default function Card({ data, key1 }: { data: SimplifiedCocktail, key1: s
         contentFit="cover"
         transition={1000}
       />
-      <SavedButton />
+      <SavedButton cocktail={data} />
 
       <View style={styles.content}>
         <ThemedText style={styles.title} type="title">
@@ -35,7 +38,7 @@ export default function Card({ data, key1 }: { data: SimplifiedCocktail, key1: s
 
         <ThemedTags tags={data.tags || []} />
 
-        <ExpandableDescription
+        <Description
           text={data.description}
           numberOfLines={3}
           style={styles.description}
@@ -44,7 +47,10 @@ export default function Card({ data, key1 }: { data: SimplifiedCocktail, key1: s
         <View style={styles.buttonContainer}>
           <Button
             title="View Details"
-            onPress={() => { router.push('/cocktail/cocktail') }}
+            onPress={() => {
+              setSelectedCocktail(data);
+              router.push('/cocktail')
+            }}
           />
         </View>
       </View>
@@ -86,8 +92,9 @@ const styles = StyleSheet.create({
   },
   description: {
     marginTop: 8,
-    marginLeft: 0, // Override the default margin from ExpandableDescription
+    marginLeft: 0, // Override the default margin from Description
     marginRight: 0,
+    marginBottom: 8,
   },
   buttonContainer: {
     marginTop: 12,

@@ -7,7 +7,7 @@ export type ThemedTextProps = TextProps & {
   darkColor?: string;
 };
 
-export type ExpandableDescriptionProps = TextProps & {
+export type DescriptionProps = TextProps & {
   lightColor?: string;
   darkColor?: string;
   text: string;
@@ -18,30 +18,10 @@ export function Description({
   style,
   lightColor,
   darkColor,
-  ...rest
-}: ThemedTextProps) {
-  const color = useThemeColor({ light: lightColor, dark: darkColor }, 'text');
-
-  return (
-    <Text
-      style={[
-        { color },
-        styles.default,
-        style,
-      ]}
-      {...rest}
-    />
-  );
-}
-
-export function ExpandableDescription({
-  style,
-  lightColor,
-  darkColor,
   text,
   numberOfLines = 3,
   ...rest
-}: ExpandableDescriptionProps) {
+}: DescriptionProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showReadMore, setShowReadMore] = useState(false);
   const color = useThemeColor({ light: lightColor, dark: darkColor }, 'text');
