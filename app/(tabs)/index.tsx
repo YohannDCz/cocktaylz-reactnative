@@ -1,98 +1,169 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import Card from '@/components/card';
+import FilterButton from '@/components/filter-button';
+import { useAppSelector } from '@/store/hooks';
+import { Cocktail, SimplifiedCocktail } from '@/types/cockatils';
+import { useContext, useEffect, useState } from 'react';
+import { FlatList, RefreshControl, StyleSheet, TextInput, View } from 'react-native';
+import { IconButton } from 'react-native-paper';
+import { CocktailsContext, CocktailsContextType } from '../_layout';
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const [cocktails, setCocktails1] = useState<SimplifiedCocktail[]>([]);
+  const { setCocktails } = useContext(CocktailsContext) as CocktailsContextType;
+  const selectedTags = useAppSelector((state) => state.selectedTags?.selectedTags) || [];
+  const [search, setSearch] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+
+  const fetchCocktails = async () => {
+    try {
+      // Utiliser plusieurs cocktails aléatoires pour plus de chances d'avoir des tags
+      const promises = Array(5).fill(0).map(() =>
+        fetch('https://www.thecocktaildb.com/api/json/v1/1/random.php').then(r => r.json())
+      );
+      const responses = await Promise.all(promises);
+      const allDrinks = responses.flatMap(r => r.drinks);
+      const data = { drinks: allDrinks };
+
+      console.log('Raw cocktail data:', data.drinks[0]); // Debug
+      const simplifiedCocktails = data.drinks.map((cocktail: Cocktail) => ({
+        id: cocktail.idDrink,
+        title: cocktail.strDrink,
+        category: cocktail.strCategory,
+        image: cocktail.strDrinkThumb,
+        description: cocktail.strInstructions,
+        tags: cocktail.strTags ? cocktail.strTags.split(',').map(tag => tag.trim()) : [],
+        ingredients: Array.from({ length: 15 }, (_, i) => i + 1)
+          .map(i => ({
+            name: cocktail[`strIngredient${i}` as keyof Cocktail] as string,
+            measure: cocktail[`strMeasure${i}` as keyof Cocktail] as string || null
+          }))
+          .filter(ing => ing.name),
+        instructions: { en: cocktail.strInstructions },
+        glass: cocktail.strGlass,
+        alcoholic: cocktail.strAlcoholic === 'Alcoholic',
+      }));
+
+      console.log('Transformed cocktails:', simplifiedCocktails[0]); // Debug
+      setCocktails1(simplifiedCocktails);
+      setCocktails(simplifiedCocktails);
+    } catch (error) {
+      console.error('Failed to fetch cocktails:', error);
+    }
+  };
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await fetchCocktails();
+    setRefreshing(false);
+  };
+
+  useEffect(() => {
+    fetchCocktails();
+
+    return () => {
+      setCocktails1([]);
+    }
+  }, [setCocktails])
+
+  // AI Feature.
+  // Filtrer les cocktails selon la recherche et les tags sélectionnés
+  const filteredCocktails = cocktails.filter(cocktail => {
+    // Filtrage par recherche
+    const searchMatch = search === '' ||
+      cocktail.title.toLowerCase().includes(search.toLowerCase()) ||
+      cocktail.category.toLowerCase().includes(search.toLowerCase()) ||
+      cocktail.description.toLowerCase().includes(search.toLowerCase()) ||
+      cocktail.tags.some(tag => tag.toLowerCase().includes(search.toLowerCase())) ||
+      cocktail.ingredients.some(ing => ing.name.toLowerCase().includes(search.toLowerCase())) ||
+      cocktail.glass.toLowerCase().includes(search.toLowerCase());
+
+    // Filtrage par tags sélectionnés
+    const tagMatch = selectedTags.length === 0 || (() => {
+      const cocktailFilterableProperties = [
+        cocktail.category,
+        ...cocktail.tags,
+        ...cocktail.ingredients.map(ing => ing.name),
+        cocktail.glass,
+        cocktail.alcoholic.toString()
+      ];
+      return selectedTags.some(selectedTag =>
+        cocktailFilterableProperties.includes(selectedTag)
+      );
+    })();
+
+    return searchMatch && tagMatch;
+  });
+
+  return (
+    <View style={{ flex: 1 }}>
+      <View style={styles.searchContainer}>
+        <View style={styles.searchInputContainer}>
+          <IconButton
+            icon="magnify"
+            size={20}
+            iconColor="#666"
+            style={styles.searchIcon}
+          />
+          <TextInput
+            placeholder="Search cocktails..."
+            style={styles.input}
+            value={search}
+            onChangeText={setSearch}
+            clearButtonMode="while-editing"
+          />
+        </View>
+        <FilterButton />
+      </View>
+      <FlatList
+        data={filteredCocktails}
+        renderItem={({ item }) => <Card data={item} key1={item.id} />}
+        keyExtractor={(item) => item.id}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={['#0a7ea4']} // Android
+            tintColor="#0a7ea4" // iOS
+          />
+        }
+        showsVerticalScrollIndicator={false}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  searchContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 16,
+  },
+  searchInputContainer: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    marginRight: 8,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  input: {
+    flex: 1,
+    height: 40,
+    paddingHorizontal: 8,
+    margin: 0,
+    fontSize: 16,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  searchIcon: {
+    margin: 0,
+    padding: 0,
+  },
+  clearIcon: {
+    margin: 0,
+    padding: 0,
   },
 });

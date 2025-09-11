@@ -1,50 +1,75 @@
-# Welcome to your Expo app 👋
+# Cocktailz Expo App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## How to start the project
 
-## Get started
+1. Download this repo
+(2. Install npm then expo go on your machine, running ```npm install -g @expo/cli)
+3. Open the project in Vs Code / Cursor.
+4. Run ```npm start```
+(5. Install the official Expo Go app on the store)
+6. Scan the QR code displayed in the terminal 
 
-1. Install dependencies
 
-   ```bash
-   npm install
-   ```
+## Description
 
-2. Start the app
+Here a brand new app displaying cocktails of your choice, refreshable and savable.
 
-   ```bash
-   npx expo start
-   ```
+I was wandering first if I could make it with the cocktails API. Because the API does provide only one entry and to get 10 random cockails, we have to pay straight up to 12e.
+So I looked to the othe API BUT:
+- the fruit API does not provide images
+- the rest countries API does not provide datas at all
+So I went for the cocktails API, after all.
 
-In the output, you'll find options to open the app in a
+In 4 hours the main deliverable was ready for shipping.
+Knowing:
+- Using the default expo starter pack as native codebase
+- Built and the tab screens to React Redux / Context API
+- Built the details page and conneting it to others
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+The next 2 hours was used to build the following:
+- Filters on the homepage
+- Search that comply with all the content of the cards
+- Documentation (AI)
+- The dark mode and the test will be planned for another active session.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+I explain the choice of the Context API by the fact that it still avoid prop drilling and ismore appropriate to operate on a thiner amount of layers, optimising the overall in maintainability.
 
-## Get a fresh project
+## Project Structure
 
-When you're ready, run:
-
-```bash
-npm run reset-project
 ```
+cocktaylz-reactnative/
+│
+├── app/                     # Expo Router screens
+│   ├── (tabs)/             # Tab-based screens
+│   │   ├── index.tsx       # Home screen
+│   │   ├── saved.tsx       # Saved cocktails
+│   │   └── _layout.tsx     # Tab configuration
+│   ├── cocktail.tsx        # Cocktail detail screen
+│   ├── modal.tsx           # Filter modal
+│   └── _layout.tsx         # Root layout
+│
+├── components/             # Reusable UI components
+│   ├── card.tsx           # Cocktail card
+│   ├── themed-text.tsx    # Text with theming
+│   ├── themed-tags.tsx    # Interactive tags
+│   └── ...
+│
+├── store/                 # Redux store
+│   ├── index.ts          # Store configuration
+│   ├── hooks.ts          # Typed hooks
+│   └── slices/           # Feature slices
+│
+├── types/                # TypeScript definitions
+│   └── cocktails.ts     # Data interfaces
+│
+├── hooks/                # Custom hooks
+│   └── use-theme-color.ts
+│
+├── constants/            # App constants
+│   └── Colors.ts
+│
+└── assets/              # Static assets
+    ├── fonts/
+    └── images/
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+The tabs are implemented using a StackScreen with the prop name set to the folder "(tabs)", hence communicating with the Layout of this folder that contains the <Tabs> component, allowing the proper display of the tabs. Each <Tabs.Screen> has options to drive how the screens of the tab will render.
