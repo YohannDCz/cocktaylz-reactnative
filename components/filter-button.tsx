@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     padding: 8,
     borderRadius: 8,
     marginRight: 16,
-    marginTop: 16,
+
     height: 40,
     width: 100,
   },

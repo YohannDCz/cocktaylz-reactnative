@@ -1,4 +1,4 @@
-import { CocktailContext, CocktailContextType } from '@/app/_layout';
+import { CocktailsContext, CocktailsContextType } from '@/app/_layout';
 import { SimplifiedCocktail } from '@/types/cockatils';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
@@ -13,7 +13,7 @@ const blurhash =
   '|rF?hV%2WCj[ayj[a|j[az_NaeWBj@ayfRayfQfQM{M|azj[azf6fQfQfQIpWXofj[ayj[j[fQayWCoeoeaya}j[ayfQa{oLj?j[WVj[ayayj[fQoff7azayj[ayj[j[ayofayayayj[fQj[ayayj[ayfjj[j[ayjuayj[';
 
 export default function Card({ data, key1 }: { data: SimplifiedCocktail, key1: string }) {
-  const { setSelectedCocktail } = useContext(CocktailContext) as CocktailContextType;
+  const { setSelectedCocktail } = useContext(CocktailsContext) as CocktailsContextType;
   const router = useRouter()
 
   return (
@@ -36,7 +36,7 @@ export default function Card({ data, key1 }: { data: SimplifiedCocktail, key1: s
           {data.category}
         </ThemedText>
 
-        <ThemedTags tags={data.tags || []} />
+        <ThemedTags tags={data.tags || []} isSelectable={false} />
 
         <Description
           text={data.description}

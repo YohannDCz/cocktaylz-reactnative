@@ -12,31 +12,43 @@ import { Provider } from 'react-redux';
 export const unstable_settings = {
   anchor: '(tabs)',
 };
-
-export interface CocktailContextType {
+export interface CocktailsContextType {
+  cocktails: SimplifiedCocktail[];
+  setCocktails: (cocktails: SimplifiedCocktail[]) => void;
   selectedCocktail: SimplifiedCocktail | null;
   setSelectedCocktail: (cocktail: SimplifiedCocktail | null) => void;
 }
 
-export const CocktailContext = createContext<CocktailContextType | null>(null);
+export interface TagsContextType {
+  tags: string[];
+  setTags: (tags: string[]) => void;
+  selectedTags: string[];
+  setSelectedTags: (tags: string[]) => void;
+}
 
-
+export const CocktailsContext = createContext<CocktailsContextType | null>(null);
+export const TagsContext = createContext<TagsContextType | null>(null);
 export default function RootLayout() {
   const [selectedCocktail, setSelectedCocktail] = useState<SimplifiedCocktail | null>(null);
+  const [cocktails, setCocktails] = useState<SimplifiedCocktail[]>([]);
   const colorScheme = useColorScheme();
+  const [tags, setTags] = useState<string[]>([]);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
   return (
-    <CocktailContext.Provider value={{ selectedCocktail, setSelectedCocktail }}>
-      <Provider store={store}>
-        <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-          <Stack>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="cocktail/cocktail" options={{ headerShown: false }} />
-            <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-          </Stack>
-          <StatusBar style="auto" />
-        </ThemeProvider>
-      </Provider>
-    </CocktailContext.Provider>
+    <CocktailsContext.Provider value={{ cocktails, setCocktails, selectedCocktail, setSelectedCocktail }}>
+      <TagsContext.Provider value={{ tags, setTags, selectedTags, setSelectedTags }}>
+        <Provider store={store}>
+          <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+            <Stack>
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="cocktail/cocktail" options={{ headerShown: false }} />
+              <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Filter', headerShown: true, headerBackTitle: 'Back' }} />
+            </Stack>
+            <StatusBar style="auto" />
+          </ThemeProvider>
+        </Provider>
+      </TagsContext.Provider>
+    </CocktailsContext.Provider>
   );
 }

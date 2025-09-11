@@ -33,7 +33,7 @@ export default function SavedButton({ cocktail, long }: { cocktail: SimplifiedCo
   } else {
     return (
       <Pressable style={styles.pressable} onPress={handleToggleSaved}>
-        <ThemedText style={styles.text} type="link">{isSaved ? "Saved ✅" : "Add to favorites"}</ThemedText>
+        <ThemedText style={styles.text} type="link">{isSaved ? "✅ Saved " : "Add to favorites"}</ThemedText>
       </Pressable>
     )
   }
