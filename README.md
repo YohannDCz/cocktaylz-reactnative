@@ -5,6 +5,7 @@
 1. Download this repo
 (2. Install npm then expo go on your machine, running ```npm install -g @expo/cli)
 3. Open the project in Vs Code / Cursor.
+. 
 4. Run ```npm start```
 (5. Install the official Expo Go app on the store)
 6. Scan the QR code displayed in the terminal 
