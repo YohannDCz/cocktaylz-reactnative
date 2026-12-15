@@ -1,50 +1,69 @@
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { addSelectedTag, removeSelectedTag } from "@/store/selectedTags";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
-import { ThemedText } from "./themed-text";
+import { Pressable, StyleSheet, View } from 'react-native';
 
-export default function ThemedTags({ tags, isSelectable }: { tags: string[], isSelectable: boolean }) {
-  const selectedTags = useAppSelector((state: any) => state.selectedTags?.selectedTags) || [];
+import { selectSelectedTags, useAppDispatch, useAppSelector } from '@/store/hooks';
+import { toggleSelectedTag } from '@/store/selectedTagsSlice';
+import { ThemedText } from './themed-text';
+
+const TAG_BACKGROUND = '#DCDCDC';
+const TAG_TEXT = '#11181C';
+const SELECTED_BACKGROUND = '#0a7ea4';
+
+function Tag({ label }: { label: string }) {
+  return (
+    <View style={styles.tag}>
+      <ThemedText type="tags" style={{ color: TAG_TEXT }}>
+        {label}
+      </ThemedText>
+    </View>
+  );
+}
+
+function SelectableTag({ label }: { label: string }) {
   const dispatch = useAppDispatch();
-  const handleTagSelection = (tag: string) => {
-    if (selectedTags.find((tagName: string) => tagName === tag)) {
-      dispatch(removeSelectedTag(tag));
-    } else {
-      dispatch(addSelectedTag(tag));
-    }
-  }
+  const selected = useAppSelector((state) => selectSelectedTags(state).includes(label));
+
+  return (
+    <Pressable
+      style={[styles.tag, selected && styles.selected]}
+      onPress={() => dispatch(toggleSelectedTag(label))}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: selected }}>
+      <ThemedText type="tags" style={{ color: selected ? '#fff' : TAG_TEXT }}>
+        {label}
+      </ThemedText>
+    </Pressable>
+  );
+}
+
+/** A wrapping row of pill-shaped tags; `selectable` tags toggle the home screen filters. */
+export default function ThemedTags({ tags, selectable = false }: { tags: string[]; selectable?: boolean }) {
+  if (tags.length === 0) return null;
+  const TagComponent = selectable ? SelectableTag : Tag;
+
   return (
     <View style={styles.container}>
-      {tags && tags.map((tag: string, index: number) => {
-        if (isSelectable) {
-          return (
-            <TouchableOpacity style={[styles.tag, index !== 0 && { marginLeft: 4 }, selectedTags.find((tagName: string) => tagName === tag) && { backgroundColor: '#0a7ea4' }]} key={tag} onPress={() => handleTagSelection(tag)}>
-              <ThemedText type="tags" style={[{ color: 'black' }, (selectedTags.find((tagName: string) => tagName === tag) && { color: 'white' })]}>{tag}</ThemedText>
-            </TouchableOpacity>
-          )
-        } else {
-          return (
-            <View style={[styles.tag, index !== 0 && { marginLeft: 4 }]} key={tag}>
-              <ThemedText type="tags" style={{ color: 'black' }}>{tag}</ThemedText>
-            </View>
-          )
-        }
-      })}
+      {tags.map((tag) => (
+        <TagComponent key={tag} label={tag} />
+      ))}
     </View>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    gap: 4,
   },
   tag: {
-    padding: 4,
+    paddingVertical: 4,
     paddingHorizontal: 12,
     borderRadius: 99,
-    backgroundColor: '#DCDCDC',
+    backgroundColor: TAG_BACKGROUND,
     alignItems: 'center',
     justifyContent: 'center',
   },
-})
+  selected: {
+    backgroundColor: SELECTED_BACKGROUND,
+  },
+});

@@ -1,63 +1,54 @@
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { addSavedCocktail, removeSavedCocktail } from "@/store/savedCocktailsSlice";
-import { SimplifiedCocktail } from "@/types/cockatils";
-import { Pressable, StyleSheet } from "react-native";
-import { IconButton } from "react-native-paper";
-import { ThemedText } from "./themed-text";
+import { useCallback } from 'react';
+import { Pressable, StyleSheet } from 'react-native';
+import { IconButton } from 'react-native-paper';
 
-export default function SavedButton({ cocktail, long }: { cocktail: SimplifiedCocktail, long?: boolean }) {
+import { selectIsSaved, useAppDispatch, useAppSelector } from '@/store/hooks';
+import { toggleSavedCocktail } from '@/store/savedCocktailsSlice';
+import type { SimplifiedCocktail } from '@/types/cocktail';
+import { ThemedText } from './themed-text';
+
+type Props = {
+  cocktail: SimplifiedCocktail;
+  /** `icon` is the heart overlaid on cards, `text` the link on the detail screen. */
+  variant?: 'icon' | 'text';
+};
+
+export default function SavedButton({ cocktail, variant = 'icon' }: Props) {
   const dispatch = useAppDispatch();
-  const isSaved = useAppSelector((state) =>
-    state.savedCocktails.savedCocktails.some((saved) => saved.id === cocktail.id)
-  );
+  const isSaved = useAppSelector(selectIsSaved(cocktail.id));
+  const toggle = useCallback(() => dispatch(toggleSavedCocktail(cocktail)), [dispatch, cocktail]);
+  const label = isSaved ? `Remove ${cocktail.title} from favorites` : `Save ${cocktail.title}`;
 
-  const handleToggleSaved = () => {
-    if (isSaved) {
-      dispatch(removeSavedCocktail(cocktail.id));
-    } else {
-      dispatch(addSavedCocktail(cocktail));
-    }
-  }
-
-  if (!long) {
-
+  if (variant === 'icon') {
     return (
       <IconButton
-        style={styles.container}
-        icon={isSaved ? "heart" : "heart-outline"}
-        iconColor={isSaved ? "#ff4444" : "#666"}
+        style={styles.icon}
+        icon={isSaved ? 'heart' : 'heart-outline'}
+        iconColor={isSaved ? '#ff4444' : '#666'}
         size={24}
-        onPress={handleToggleSaved}
+        onPress={toggle}
+        accessibilityLabel={label}
       />
-    )
-  } else {
-    return (
-      <Pressable style={styles.pressable} onPress={handleToggleSaved}>
-        <ThemedText style={styles.text} type="link">{isSaved ? "✅ Saved " : "Add to favorites"}</ThemedText>
-      </Pressable>
-    )
+    );
   }
+
+  return (
+    <Pressable style={styles.text} onPress={toggle} accessibilityRole="button" accessibilityLabel={label}>
+      <ThemedText type="link">{isSaved ? '✅ Saved' : 'Add to favorites'}</ThemedText>
+    </Pressable>
+  );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  icon: {
     position: 'absolute',
     top: 8,
     right: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
     margin: 0,
-  },
-  icon: {
-    marginRight: 4,
-  },
-  pressable: {
-    padding: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
   },
   text: {
-    fontSize: 16,
-    lineHeight: 24,
+    paddingVertical: 8,
+    alignSelf: 'flex-start',
   },
 });

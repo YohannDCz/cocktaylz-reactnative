@@ -1,13 +1,20 @@
-import { configureStore } from '@reduxjs/toolkit';
+import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import savedCocktailsReducer from './savedCocktailsSlice';
-import selectedTagsReducer from './selectedTags';
+import selectedTagsReducer from './selectedTagsSlice';
 
-export const store = configureStore({
-  reducer: {
-    savedCocktails: savedCocktailsReducer,
-    selectedTags: selectedTagsReducer,
-  },
+const rootReducer = combineReducers({
+  savedCocktails: savedCocktailsReducer,
+  selectedTags: selectedTagsReducer,
 });
 
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
+export type RootState = ReturnType<typeof rootReducer>;
+
+/** Builds a fresh store; tests use it with a preloaded state. */
+export function makeStore(preloadedState?: Partial<RootState>) {
+  return configureStore({ reducer: rootReducer, preloadedState });
+}
+
+export const store = makeStore();
+
+export type AppStore = ReturnType<typeof makeStore>;
+export type AppDispatch = AppStore['dispatch'];

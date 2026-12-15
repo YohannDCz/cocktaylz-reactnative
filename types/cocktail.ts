@@ -1,32 +1,21 @@
-// Interface pour un ingrédient avec sa mesure
+/** An ingredient and its (optional) measure. */
 export interface Ingredient {
   name: string;
   measure: string | null;
 }
 
-// Interface pour les instructions dans différentes langues
-export interface Instructions {
-  en: string;
-  es?: string | null;
-  de?: string | null;
-  fr?: string | null;
-  it?: string | null;
-  zhHans?: string | null;
-  zhHant?: string | null;
-}
-
-// Interface pour un cocktail individuel
+/** A drink as returned by TheCocktailDB. */
 export interface Cocktail {
   idDrink: string;
   strDrink: string;
   strDrinkAlternate?: string | null;
   strTags?: string | null;
   strVideo?: string | null;
-  strCategory: string;
+  strCategory: string | null;
   strIBA?: string | null;
   strAlcoholic: string;
-  strGlass: string;
-  strInstructions: string;
+  strGlass: string | null;
+  strInstructions: string | null;
   strInstructionsES?: string | null;
   strInstructionsDE?: string | null;
   strInstructionsFR?: string | null;
@@ -70,21 +59,20 @@ export interface Cocktail {
   dateModified?: string | null;
 }
 
-// Interface pour la réponse complète de l'API
+/** Response body of TheCocktailDB endpoints (`drinks` is null when nothing matches). */
 export interface CocktailsResponse {
-  drinks: Cocktail[];
+  drinks: Cocktail[] | null;
 }
 
-// Interface simplifiée pour l'affichage dans votre app
+/** The flattened shape the app renders and stores. */
 export interface SimplifiedCocktail {
   id: string;
   title: string;
   category: string;
   image: string;
-  description: string;
+  instructions: string;
   tags: string[];
   ingredients: Ingredient[];
-  instructions: Instructions;
   glass: string;
   alcoholic: boolean;
 }

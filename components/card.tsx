@@ -1,76 +1,61 @@
-import { CocktailsContext, CocktailsContextType } from '@/app/_layout';
-import { SimplifiedCocktail } from '@/types/cockatils';
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
-import { useContext } from 'react';
-import { Button, StyleSheet, View } from 'react-native';
-import { Description } from './descritpion';
+import { Link } from 'expo-router';
+import { memo } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import type { SimplifiedCocktail } from '@/types/cocktail';
+import { Description } from './description';
 import SavedButton from './saved-button';
 import ThemedTags from './themed-tags';
 import { ThemedText } from './themed-text';
+import { ThemedView } from './themed-view';
 
 const blurhash =
   '|rF?hV%2WCj[ayj[a|j[az_NaeWBj@ayfRayfQfQM{M|azj[azf6fQfQfQIpWXofj[ayj[j[fQayWCoeoeaya}j[ayfQa{oLj?j[WVj[ayayj[fQoff7azayj[ayj[j[ayofayayayj[fQj[ayayj[ayfjj[j[ayjuayj[';
 
-export default function Card({ data, key1 }: { data: SimplifiedCocktail, key1: string }) {
-  const { setSelectedCocktail } = useContext(CocktailsContext) as CocktailsContextType;
-  const router = useRouter()
-
+function Card({ cocktail }: { cocktail: SimplifiedCocktail }) {
   return (
-    <View key={key1} style={styles.container}>
+    <ThemedView style={styles.container} lightColor="#fff" darkColor="#1f2224">
       <Image
         style={styles.image}
-        source={data.image}
+        source={cocktail.image}
         placeholder={{ blurhash }}
         contentFit="cover"
-        transition={1000}
+        transition={300}
+        accessibilityLabel={cocktail.title}
       />
-      <SavedButton cocktail={data} />
+      <SavedButton cocktail={cocktail} />
 
       <View style={styles.content}>
         <ThemedText style={styles.title} type="title">
-          {data.title}
+          {cocktail.title}
         </ThemedText>
-
-        <ThemedText style={styles.category} type="subtitle">
-          {data.category}
-        </ThemedText>
-
-        <ThemedTags tags={data.tags || []} isSelectable={false} />
-
-        <Description
-          text={data.description}
-          numberOfLines={3}
-          style={styles.description}
-        />
-
-        <View style={styles.buttonContainer}>
-          <Button
-            title="View Details"
-            onPress={() => {
-              setSelectedCocktail(data);
-              router.push('/cocktail')
-            }}
-          />
-        </View>
+        {!!cocktail.category && (
+          <ThemedText style={styles.category} type="subtitle">
+            {cocktail.category}
+          </ThemedText>
+        )}
+        <ThemedTags tags={cocktail.tags} />
+        {!!cocktail.instructions && (
+          <Description text={cocktail.instructions} numberOfLines={3} style={styles.description} />
+        )}
+        <Link href={{ pathname: '/cocktail', params: { id: cocktail.id } }} asChild>
+          <Pressable style={styles.button} accessibilityRole="button">
+            <ThemedText type="link">View details</ThemedText>
+          </Pressable>
+        </Link>
       </View>
-    </View>
+    </ThemedView>
   );
-};
+}
+
+export default memo(Card);
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: 'white',
     margin: 16,
     borderRadius: 16,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
+    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.25)',
     overflow: 'hidden',
   },
   image: {
@@ -82,7 +67,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 18,
-    fontWeight: 'bold',
+    lineHeight: 24,
     marginBottom: 4,
   },
   category: {
@@ -91,13 +76,10 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   description: {
-    marginTop: 8,
-    marginLeft: 0, // Override the default margin from Description
-    marginRight: 0,
-    marginBottom: 8,
+    marginVertical: 8,
   },
-  buttonContainer: {
-    marginTop: 12,
+  button: {
+    marginTop: 8,
     alignSelf: 'flex-start',
   },
 });
