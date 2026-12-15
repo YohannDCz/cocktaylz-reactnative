@@ -55,3 +55,28 @@ test-utils/               Test fixtures and render helpers
 ## Tests
 
 Tests use `jest-expo` and React Native Testing Library. `__tests__/app.test.tsx` renders the real routes with `expo-router/testing-library` and a mocked `fetch`, covering loading, search, filters, the detail screen and the error state.
+
+## Changelog
+
+### 2026-12-15: cleanup, bug fixes and tests
+
+**Bug fixes**
+- The detail screen showed the instructions twice; the duplicate `description` field is gone.
+- The detail screen went blank after a reload on the web. It now uses `/cocktail?id=…` and finds the cocktail in the loaded list or in favorites, with a "Cocktail not found" message otherwise.
+- The tab bar imported the iOS-only icon component directly, and the Saved icon had no Android/web mapping.
+- The five random API calls could return the same drink twice, which duplicated FlatList keys. Results are now de-duplicated, and so are the values in the filter screen.
+- The alcohol filter showed `true` / `false`; it now shows Alcoholic / Non-alcoholic.
+- `app/index.ts` (a copy of the store) was picked up as a route by Expo Router, and the stack declared a `cocktail/cocktail` screen that didn't exist.
+- Cards, the search field and the filter button had hard-coded colours, so dark mode was unreadable.
+- One failed API call emptied the whole list. Failed calls are now skipped, with an error message if all of them fail.
+
+**Refactor and cleanup**
+- API, mapping, search and filter logic moved into `lib/cocktails.ts`.
+- The cocktails context moved out of `app/_layout.tsx` into `contexts/cocktails-context.tsx`; the unused tags context was removed.
+- Redux slices simplified to toggle actions, with typed selectors and a `makeStore()` factory.
+- Added loading, empty and error states, a filter counter, a "Clear filters" link, `PaperProvider`, accessibility labels and memoised list items.
+- Removed Expo starter leftovers (reset script, React logos, external link component, unused fruit types), the `expo-web-browser` dependency, debug logs, misspelled file names and the outdated `docs/` folder.
+
+**Tests and CI**
+- 34 Jest tests covering data mapping, fetching, search and filters, both Redux slices, components, and full app flows.
+- A GitHub Actions workflow runs the type check, lint, tests and web build on every push and pull request.
