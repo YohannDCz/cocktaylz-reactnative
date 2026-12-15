@@ -7,6 +7,10 @@ import { clearSavedCocktails } from '@/store/savedCocktailsSlice';
 import { clearSelectedTags } from '@/store/selectedTagsSlice';
 import { rawCocktail } from '@/test-utils/fixtures';
 
+// The first render lazily loads and transforms every route, which takes several seconds
+// on a cold cache (slower CI runners go past Jest's 5 s default).
+jest.setTimeout(30_000);
+
 const drinks = [
   rawCocktail(),
   rawCocktail({
