@@ -1,19 +1,23 @@
-import { useRouter } from "expo-router";
-import { StyleSheet, TouchableOpacity } from "react-native";
-import { Icon } from "react-native-paper";
-import { ThemedText } from "./themed-text";
+import { useRouter } from 'expo-router';
+import { Pressable, StyleSheet } from 'react-native';
+import { Icon } from 'react-native-paper';
 
-export default function FilterButton() {
+import { useThemeColor } from '@/hooks/use-theme-color';
+import { ThemedText } from './themed-text';
+
+export default function FilterButton({ count = 0 }: { count?: number }) {
+  const iconColor = useThemeColor({}, 'icon');
   const router = useRouter();
-  const showModal = () => {
-    router.push('/modal');
-  }
+
   return (
-    <TouchableOpacity style={styles.container} onPress={showModal}>
-      <ThemedText>Filter</ThemedText>
-      <Icon size={24} source="filter" color="black" />
-    </TouchableOpacity>
-  )
+    <Pressable
+      style={[styles.container, { borderColor: iconColor }]}
+      onPress={() => router.push('/modal')}
+      accessibilityRole="button">
+      <ThemedText>{count > 0 ? `Filter (${count})` : 'Filter'}</ThemedText>
+      <Icon size={20} source="filter-variant" color={iconColor} />
+    </Pressable>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -22,12 +26,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    backgroundColor: 'white',
-    padding: 8,
-    borderRadius: 8,
-    marginRight: 16,
-
+    paddingHorizontal: 12,
     height: 40,
-    width: 100,
+    borderWidth: 1,
+    borderRadius: 8,
   },
 });

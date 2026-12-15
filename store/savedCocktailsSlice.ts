@@ -1,7 +1,7 @@
-import { SimplifiedCocktail } from '@/types/cockatils';
+import type { SimplifiedCocktail } from '@/types/cocktail';
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
-interface SavedCocktailsState {
+export interface SavedCocktailsState {
   savedCocktails: SimplifiedCocktail[];
 }
 
@@ -13,16 +13,13 @@ const savedCocktailsSlice = createSlice({
   name: 'savedCocktails',
   initialState,
   reducers: {
-    addSavedCocktail: (state, action: PayloadAction<SimplifiedCocktail>) => {
-      const exists = state.savedCocktails.find(cocktail => cocktail.id === action.payload.id);
-      if (!exists) {
+    toggleSavedCocktail: (state, action: PayloadAction<SimplifiedCocktail>) => {
+      const index = state.savedCocktails.findIndex((cocktail) => cocktail.id === action.payload.id);
+      if (index === -1) {
         state.savedCocktails.push(action.payload);
+      } else {
+        state.savedCocktails.splice(index, 1);
       }
-    },
-    removeSavedCocktail: (state, action: PayloadAction<string>) => {
-      state.savedCocktails = state.savedCocktails.filter(
-        cocktail => cocktail.id !== action.payload
-      );
     },
     clearSavedCocktails: (state) => {
       state.savedCocktails = [];
@@ -30,5 +27,5 @@ const savedCocktailsSlice = createSlice({
   },
 });
 
-export const { addSavedCocktail, removeSavedCocktail, clearSavedCocktails } = savedCocktailsSlice.actions;
+export const { toggleSavedCocktail, clearSavedCocktails } = savedCocktailsSlice.actions;
 export default savedCocktailsSlice.reducer;

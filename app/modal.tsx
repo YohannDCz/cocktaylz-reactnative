@@ -1,50 +1,49 @@
-import { SectionList, StyleSheet } from 'react-native';
+import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { useMemo } from 'react';
 
 import ThemedTags from '@/components/themed-tags';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import React, { useContext } from 'react';
-import { Menu } from 'react-native-paper';
-import { CocktailsContext, CocktailsContextType } from './_layout';
+import { useCocktails } from '@/contexts/cocktails-context';
+import { buildFilterGroups } from '@/lib/cocktails';
+import { selectSelectedTags, useAppDispatch, useAppSelector } from '@/store/hooks';
+import { clearSelectedTags } from '@/store/selectedTagsSlice';
 
-export default function ModalScreen() {
-  const { cocktails } = useContext(CocktailsContext) as CocktailsContextType;
-
+export default function FilterModal() {
+  const { cocktails } = useCocktails();
+  const selectedCount = useAppSelector(selectSelectedTags).length;
+  const dispatch = useAppDispatch();
+  const groups = useMemo(() => buildFilterGroups(cocktails), [cocktails]);
 
   return (
-    <ThemedView style={styles.container}>
-      <ThemedText type="title">Categories</ThemedText>
-      <ThemedTags tags={cocktails.map(cocktail => cocktail.category)} isSelectable={true} />
-      <ThemedText type="title" style={{ marginTop: 20, marginBottom: 10 }}>Tags</ThemedText>
-      <ThemedTags tags={cocktails.flatMap(cocktail => cocktail.tags)} isSelectable={true} />
-      <ThemedText type="title" style={{ marginTop: 20, marginBottom: 10 }}>Ingredients</ThemedText>
-      <ThemedTags tags={cocktails.flatMap(cocktail => cocktail.ingredients.map(ing => ing.name))} isSelectable={true} />
-      <ThemedText type="title" style={{ marginTop: 20, marginBottom: 10 }} >Glass</ThemedText>
-      <ThemedTags tags={cocktails.map(cocktail => cocktail.glass)} isSelectable={true} />
-      <ThemedText type="title" style={{ marginTop: 20, marginBottom: 10 }}>Alcoholic</ThemedText>
-      <ThemedTags tags={cocktails.map(cocktail => cocktail.alcoholic.toString())} isSelectable={true} />
+    <ThemedView style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.container}>
+        {selectedCount > 0 && (
+          <Pressable onPress={() => dispatch(clearSelectedTags())} accessibilityRole="button">
+            <ThemedText type="link">Clear filters ({selectedCount})</ThemedText>
+          </Pressable>
+        )}
+        {groups.length === 0 && <ThemedText>Load some cocktails first to see filters.</ThemedText>}
+        {groups.map((group) => (
+          <ThemedView key={group.title} style={styles.group}>
+            <ThemedText type="subtitle">{group.title}</ThemedText>
+            <ThemedTags tags={group.values} selectable />
+          </ThemedView>
+        ))}
+      </ScrollView>
     </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    alignItems: 'flex-start',
-    justifyContent: 'flex-start',
+  },
+  container: {
     padding: 20,
+    gap: 20,
   },
-  handleBar: {
-    width: 40,
-    height: 4,
-    backgroundColor: '#ccc',
-    borderRadius: 2,
-    alignSelf: 'center',
-    marginBottom: 20,
-    marginTop: 8,
-  },
-  link: {
-    marginTop: 15,
-    paddingVertical: 15,
+  group: {
+    gap: 10,
   },
 });

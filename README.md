@@ -1,75 +1,57 @@
-# Cocktailz Expo App
+# Cocktaylz
 
-## How to start the project
+A small Expo / React Native app that shows random cocktails from [TheCocktailDB](https://www.thecocktaildb.com/), lets you search and filter them, open a detail page, and keep favorites. It runs on iOS, Android and the web (the web build is deployed on Vercel).
 
-1. Download this repo
-(2. Install npm then expo go on your machine, running ```npm install -g @expo/cli)
-3. Open the project in Vs Code / Cursor.
-4. Run ``npm i``` to install dependencies of the project
-5. Run ```npm start```(6. Install the official Expo Go app on the store)
-6. Scan the QR code displayed in the terminal 
+## Getting started
 
+```bash
+npm install
+npm start        # then press i / a / w, or scan the QR code with Expo Go
+```
 
-## Description
+| Script | What it does |
+| --- | --- |
+| `npm start` | Start the Expo dev server |
+| `npm run web` | Start the dev server and open the web version |
+| `npm test` | Run the Jest test suite |
+| `npm run typecheck` | Type-check with TypeScript |
+| `npm run lint` | Lint with the Expo ESLint config |
+| `npm run build` | Export the static web build to `dist/` (used by Vercel) |
 
-Here a brand new app displaying cocktails of your choice, refreshable and savable.
+## Features
 
-I was wandering first if I could make it with the cocktails API. Because the API does provide only one entry and to get 10 random cockails, we have to pay straight up to 12e.
-So I looked to the othe API BUT:
-- the fruit API does not provide images
-- the rest countries API does not provide datas at all
-So I went for the cocktails API, after all.
+- Pull to refresh a batch of five random cocktails
+- Search across the name, instructions, category, tags, ingredients and glass
+- Filter by category, tag, ingredient, glass or alcohol from the filter screen
+- Cocktail detail page with ingredients and measures
+- Save cocktails to favorites (kept for the session)
+- Light and dark mode
 
-In 4 hours the main deliverable was ready for shipping.
-Knowing:
-- Using the default expo starter pack as native codebase
-- Built and the tab screens to React Redux / Context API
-- Built the details page and conneting it to others
-
-The next 2 hours was used to build the following:
-- Filters on the homepage
-- Search that comply with all the content of the cards
-- Documentation (AI)
-- The dark mode and the test will be planned for another active session.
-
-I explain the choice of the Context API by the fact that it still avoid prop drilling and ismore appropriate to operate on a thiner amount of layers, optimising the overall in maintainability.
-
-## Project Structure
+## Project structure
 
 ```
-cocktaylz-reactnative/
-│
-├── app/                     # Expo Router screens
-│   ├── (tabs)/             # Tab-based screens
-│   │   ├── index.tsx       # Home screen
-│   │   ├── saved.tsx       # Saved cocktails
-│   │   └── _layout.tsx     # Tab configuration
-│   ├── cocktail.tsx        # Cocktail detail screen
-│   ├── modal.tsx           # Filter modal
-│   └── _layout.tsx         # Root layout
-│
-├── components/             # Reusable UI components
-│   ├── card.tsx           # Cocktail card
-│   ├── themed-text.tsx    # Text with theming
-│   ├── themed-tags.tsx    # Interactive tags
-│   └── ...
-│
-├── store/                 # Redux store
-│   ├── index.ts          # Store configuration
-│   ├── hooks.ts          # Typed hooks
-│   └── slices/           # Feature slices
-│
-├── types/                # TypeScript definitions
-│   └── cocktails.ts     # Data interfaces
-│
-├── hooks/                # Custom hooks
-│   └── use-theme-color.ts
-│
-├── constants/            # App constants
-│   └── Colors.ts
-│
-└── assets/              # Static assets
-    ├── fonts/
-    └── images/
+app/                      Expo Router screens
+  (tabs)/index.tsx        Home: search, filters, list of cocktails
+  (tabs)/saved.tsx        Saved cocktails
+  cocktail.tsx            Detail screen (/cocktail?id=…)
+  modal.tsx               Filter screen
+  _layout.tsx             Providers and stack navigator
+components/               UI components (card, tags, saved button, themed text…)
+contexts/                 CocktailsProvider: the cocktails loaded on the home screen
+lib/cocktails.ts          API call, data mapping, search and filter logic
+store/                    Redux Toolkit store: favorites and selected filters
+types/cocktail.ts         API and app types
+__tests__/                Jest tests (logic, store, components, full app flows)
+test-utils/               Test fixtures and render helpers
+```
 
-The tabs are implemented using a StackScreen with the prop name set to the folder "(tabs)", hence communicating with the Layout of this folder that contains the <Tabs> component, allowing the proper display of the tabs. Each <Tabs.Screen> has options to drive how the screens of the tab will render.
+## Design notes
+
+- **Why random cocktails?** The free tier of TheCocktailDB only returns one random drink per request, so the app fires five requests in parallel, skips the ones that fail and removes duplicates.
+- **Redux vs. Context.** Favorites and selected filters live in Redux because several screens read and change them. The current list of cocktails is in a small React context since only the home, filter and detail screens need it.
+- **Detail route.** The detail screen reads the cocktail id from the URL and looks it up in the loaded list or in favorites, so it also works after a reload on the web.
+- All data logic is in `lib/cocktails.ts`, which keeps screens thin and makes the logic easy to unit test.
+
+## Tests
+
+Tests use `jest-expo` and React Native Testing Library. `__tests__/app.test.tsx` renders the real routes with `expo-router/testing-library` and a mocked `fetch`, covering loading, search, filters, the detail screen and the error state.
