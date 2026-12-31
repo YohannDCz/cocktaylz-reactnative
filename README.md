@@ -2,6 +2,18 @@
 
 A small Expo / React Native app that shows random cocktails from [TheCocktailDB](https://www.thecocktaildb.com/), lets you search and filter them, open a detail page, and keep favorites. It runs on iOS, Android and the web (the web build is deployed on Vercel).
 
+## Design
+
+The iPhone app: home, cocktail details and filters.
+
+### Mobile
+
+<p align="center">
+  <img src="docs/screenshots/mobile-1.jpg" alt="Cocktaylz, mobile: Home" width="19%">
+  <img src="docs/screenshots/mobile-2.jpg" alt="Cocktaylz, mobile: Cocktail details" width="19%">
+  <img src="docs/screenshots/mobile-3.jpg" alt="Cocktaylz, mobile: Filters" width="19%">
+</p>
+
 ## Getting started
 
 ```bash
